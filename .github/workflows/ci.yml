@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    uses: Kajiih/CrabForge/.github/workflows/rust-ci.yml@v0.5.0
+    permissions:
+      contents: read
+    with:
+      bin_name: "minbox"
+      python_wheel: true
+      check_musl: true
+      check_publish: true
+      check_omnicoach: true
+      check_deny: true

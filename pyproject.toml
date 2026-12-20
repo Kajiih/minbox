@@ -1,0 +1,35 @@
+[project]
+name = "minbox"
+requires-python = ">=3.10"
+# Keep static: maturin maps `dynamic = ["license"]` to legacy `License:` instead of PEP 639 `License-Expression:`.
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+]
+dynamic = ["description", "keywords", "readme", "urls", "version"]
+
+[project.scripts]
+minbox = "minbox._cli:main"
+
+[build-system]
+requires = ["maturin>=1.15,<2.0"]
+build-backend = "maturin"
+
+[tool.maturin]
+bindings = "pyo3"
+include = [
+    { path = "Cargo.lock", format = "sdist" },
+    { path = "README.md", format = "sdist" },
+    { path = "clippy.toml", format = "sdist" },
+]
+manifest-path = "crates/minbox-py/Cargo.toml"
+module-name = "minbox._minbox"
+python-source = "crates/minbox-py/python"

@@ -1,0 +1,102 @@
+[package]
+name = "minbox"
+version.workspace = true
+edition.workspace = true
+description.workspace = true
+readme = "README.md"
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+include = ["/LICENSE", "/README.md", "/src/**"]
+default-run = "minbox"
+autobins = false
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }.tar.gz"
+bin-dir = "{ bin }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-unknown-linux-gnu]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-x86_64-unknown-linux-musl.tar.gz"
+
+[package.metadata.binstall.overrides.aarch64-unknown-linux-gnu]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-aarch64-unknown-linux-musl.tar.gz"
+
+[workspace]
+resolver = "3"
+members = [".", "crates/minbox-py"]
+default-members = ["."]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+description = "Deterministic-first Gmail filter compiler, stateful curator, and taxonomy auditor"
+repository = "https://github.com/Kajiih/minbox"
+license = "MIT"
+keywords = ["gmail", "email", "filters", "cli", "taxonomy"]
+categories = ["command-line-utilities", "email"]
+
+[workspace.lints.clippy]
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+cargo = { level = "deny", priority = -1 }
+dbg_macro = "deny"
+expect_used = "deny"
+multiple_crate_versions = "allow"
+nursery = { level = "deny", priority = -1 }
+panic = "deny"
+pedantic = { level = "deny", priority = -1 }
+todo = "deny"
+undocumented_unsafe_blocks = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+
+[workspace.lints.rust]
+dead_code = "deny"
+missing_docs = "deny"
+rust_2018_idioms = { level = "deny", priority = -1 }
+unsafe_code = "deny"
+unused = { level = "deny", priority = -1 }
+unused_qualifications = "deny"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "deny"
+
+[lib]
+name = "minbox"
+path = "src/lib.rs"
+
+[[bin]]
+name = "minbox"
+path = "src/bin/minbox.rs"
+
+[dependencies]
+base64 = { version = "0.23", default-features = false, features = ["std"] }
+clap = { version = "4.6", features = ["derive"] }
+jiff = { version = "1.1", features = ["serde"] }
+regex = "1"
+rusqlite = { version = "0.44", default-features = false, features = ["bundled", "cache", "jiff"] }
+rustix = { version = "1.1", default-features = false, features = ["fs", "process", "std"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["std"] }
+sha2 = "0.11"
+signal-hook = { version = "0.4", default-features = false }
+thiserror = "2.0"
+toml = "1.2"
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+proptest = "1.12"
+tempfile = "3.27"
+
+[lints]
+workspace = true
+
+[profile.release]
+# Preserve Mach-O linker ad-hoc LC_CODE_SIGNATURE on Apple Silicon binaries and cdylib wheels;
+# Linux standalone binaries (`strip`) and Linux manylinux_2_28 wheels (`maturin --strip`) strip
+# symbols explicitly in CrabForge's reusable `rust-release-artifacts.yml`.
+lto = "fat"

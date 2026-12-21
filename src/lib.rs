@@ -2,21 +2,11 @@
 //!
 //! `minbox` is distributed as a CLI executable and does **not** expose a public Rust
 //! library API. The `#[doc(hidden)]` modules below exist solely to support
-//! `src/bin/minbox.rs`, `crates/minbox-py`, and architecture conformance tests.
+//! `src/bin/minbox.rs` and `crates/minbox-py`.
 
 #[cfg(test)]
 #[macro_use]
 extern crate pretty_assertions;
-
-/// Declares the [`crate::architecture::ArchitectureComponent`] that the enclosing root module belongs to.
-#[doc(hidden)]
-#[macro_export]
-macro_rules! architecture_component {
-    ($component:ident) => {
-        const _ARCHITECTURE_COMPONENT: $crate::architecture::ArchitectureComponent =
-            $crate::architecture::ArchitectureComponent::$component;
-    };
-}
 
 mod adapter;
 #[doc(hidden)]

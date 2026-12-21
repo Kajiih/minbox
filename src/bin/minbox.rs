@@ -1,6 +1,6 @@
 //! Standalone `minbox` command-line binary.
 
-minbox::architecture_component!(Bin);
+omnicoach_arch::architecture_component!(minbox::Bin);
 
 use std::process::ExitCode;
 use std::sync::Arc;

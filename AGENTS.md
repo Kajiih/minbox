@@ -10,6 +10,7 @@ Run the narrowest verification checks covering your changes, and run the full ga
 - `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked`
 - `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items --locked`
 - `omnicoach code`
+- `omnicoach arch`
 - `cargo deny --workspace --locked check`
 - `zizmor --offline --strict-collection .` *(when editing `.github/workflows/`)*
 - `cargo publish --dry-run --locked --allow-dirty`
@@ -27,12 +28,12 @@ uv run --no-project --with 'pytest>=8.3,<10' pytest -q -p no:cacheprovider tests
 
 ## Architecture & Component Boundaries
 
-`minbox` enforces compile-time acyclicity across the declared component catalog in `src/architecture.rs`. `tests/architecture_conformance.rs` verifies root declarations, top-level module parity, the `#[doc(hidden)]`-only `src/lib.rs` surface (`architecture`, `cli`, and `architecture_component!`), and the `crates/minbox-py` -> `minbox::cli` boundary. Intra-crate component edges and `owns_external` crate ownership document the structural contract checked during review via `omnicoach graph`.
+`minbox` declares its compile-time acyclic component catalog in `src/architecture.rs` via `omnicoach_arch::define_architecture!`. `omnicoach arch` enforces root declarations, module coverage, intra-crate component and submodule edges, and `owns_external` crate ownership. `tests/architecture_conformance.rs` verifies packaging boundaries outside `omnicoach arch`: the `#[doc(hidden)]`-only `src/lib.rs` surface (`architecture` and `cli`, with no `#[macro_export]`) and the `crates/minbox-py` -> `minbox::cli` boundary.
 
 When adding a new top-level module under `src/`:
 
-1. Declare the component in topological order inside `define_architecture!` in `src/architecture.rs` (including its `owns_external` dependencies).
-2. Add `architecture_component!(<Variant>);` at the top of `src/<module>.rs`.
+1. Declare the component in topological order inside `omnicoach_arch::define_architecture!` in `src/architecture.rs` (including its `owns_external` dependencies; leave `omnicoach_arch` omitted from `owns_external` so every component root can invoke its marker macro).
+2. Add `omnicoach_arch::architecture_component!(<Variant>);` at the top of `src/<module>.rs` (or `omnicoach_arch::architecture_component!(minbox::<Variant>);` for binary targets under `src/bin/`).
 3. Keep domain modules `pub(crate)` (the crate root only exposes `#[doc(hidden)]` `architecture` and `cli`).
 
 ## Packaging & Security Invariants

@@ -1,6 +1,6 @@
 //! Pure host-location precedence for `~/`, XDG config/state paths, and profile roots.
 
-architecture_component!(Locate);
+omnicoach_arch::architecture_component!(Locate);
 
 use std::env;
 use std::path::{Path, PathBuf};

@@ -1,6 +1,6 @@
 //! Capability-split, serde-free SQLite WAL store, POSIX confinement, advisory lock, and ledger.
 
-architecture_component!(Store);
+omnicoach_arch::architecture_component!(Store);
 
 mod confinement;
 mod handle;

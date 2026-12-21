@@ -1,6 +1,6 @@
 //! Pure Layer 1 filter compiler, canonical diff engine, and offline simulator.
 
-architecture_component!(Compile);
+omnicoach_arch::architecture_component!(Compile);
 
 mod diff;
 mod simplify;

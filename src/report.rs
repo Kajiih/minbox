@@ -1,6 +1,6 @@
 //! Plain-text and EPIPE-safe structured JSON reporting across rules, sync, undo, reconcile, and status.
 
-architecture_component!(Report);
+omnicoach_arch::architecture_component!(Report);
 
 use std::collections::BTreeMap;
 use std::io;

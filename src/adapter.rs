@@ -1,6 +1,6 @@
 //! Isolated external boundary adapters (`proc`, `gog`, `gmail_cli`, `resolver`, and test-only `fake`).
 
-architecture_component!(Adapter);
+omnicoach_arch::architecture_component!(Adapter);
 
 #[cfg(test)]
 pub mod fake;

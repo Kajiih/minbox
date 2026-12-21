@@ -1,124 +1,14 @@
 //! Architectural component catalog and Directed Acyclic Graph (DAG) contract.
 //!
-//! Defines [`ArchitectureComponent`] and compile-time topological acyclicity assertions across
-//! the declared catalog. `tests/architecture_conformance.rs` enforces root-declaration,
-//! module-parity, and `src/lib.rs` visibility invariants, while intra-crate component edges and
-//! external crate ownership document the structural contract checked via `omnicoach arch`.
+//! Defines [`ArchitectureComponent`] and compile-time topological acyclicity assertions via
+//! [`omnicoach_arch::define_architecture!`]. Intra-crate component edges, module completeness, and
+//! external crate ownership are enforced by `omnicoach arch`, while
+//! `tests/architecture_conformance.rs` verifies `src/lib.rs` visibility and `crates/minbox-py`
+//! isolation.
 
-architecture_component!(Architecture);
+omnicoach_arch::architecture_component!(Architecture);
 
-use std::fmt;
-
-macro_rules! define_submodules {
-    ($(
-        $sub:ident => [ $( $sub_dep:ident ),* $(,)? ] $( (modules: { $($nested:tt)* }) )?
-    ),* $(,)?) => {
-        const _: () = {
-            struct _SubmoduleOrder {
-                $( $sub: usize, )*
-            }
-            let mut _index = 0usize;
-            let _order = _SubmoduleOrder {
-                $(
-                    $sub: {
-                        let current = _index;
-                        _index += 1;
-                        current
-                    },
-                )*
-            };
-            let _ = ( $( _order.$sub, )* );
-            $(
-                $(
-                    assert!(
-                        _order.$sub_dep < _order.$sub,
-                        concat!(
-                            "submodule `",
-                            stringify!($sub),
-                            "` cannot depend on sibling `",
-                            stringify!($sub_dep),
-                            "`: dependencies must be declared before their dependents in `modules: {{ ... }}` to guarantee acyclicity",
-                        ),
-                    );
-                )*
-                define_submodules!($( $($nested)* )?);
-            )*
-        };
-    };
-}
-
-/// Defines `pub enum ArchitectureComponent` and compile-time `const` assertions requiring every
-/// component and submodule dependency to be declared before its dependent.
-macro_rules! define_architecture {
-    ($(
-        $(#[$meta:meta])*
-        $node:ident => [ $( $dep:ident ),* $(,)? ]
-            $( (owns_external: [ $( $ext:literal ),* $(,)? ]) )?
-            $( (modules: { $($mods:tt)* }) )?
-    ),* $(,)?) => {
-        /// Architectural components representing bounded functional units across `minbox`.
-        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-        pub enum ArchitectureComponent {
-            $(
-                $(#[$meta])*
-                $node,
-            )*
-        }
-
-        impl ArchitectureComponent {
-            const ALL: &'static [Self] = &[
-                $( Self::$node, )*
-            ];
-
-            /// Returns every declared [`ArchitectureComponent`] in topological order.
-            #[must_use]
-            pub const fn all() -> &'static [Self] {
-                Self::ALL
-            }
-
-            /// Returns the exact `PascalCase` identifier declared for this component.
-            #[must_use]
-            pub const fn as_str(self) -> &'static str {
-                match self {
-                    $( Self::$node => stringify!($node), )*
-                }
-            }
-        }
-
-        impl AsRef<str> for ArchitectureComponent {
-            fn as_ref(&self) -> &str {
-                self.as_str()
-            }
-        }
-
-        impl fmt::Display for ArchitectureComponent {
-            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                f.write_str(self.as_str())
-            }
-        }
-
-        const _: () = {
-            $(
-                let _ = ( $( $( $ext, )* )? );
-                $(
-                    assert!(
-                        (ArchitectureComponent::$dep as usize) < (ArchitectureComponent::$node as usize),
-                        concat!(
-                            "ArchitectureComponent::",
-                            stringify!($node),
-                            " cannot depend on ArchitectureComponent::",
-                            stringify!($dep),
-                            ": dependencies must be declared before their dependents in define_architecture! to guarantee acyclicity",
-                        ),
-                    );
-                )*
-                define_submodules!($( $($mods)* )?);
-            )*
-        };
-    };
-}
-
-define_architecture! {
+omnicoach_arch::define_architecture! {
     /// Architectural component catalog and compile-time DAG assertions (`architecture`).
     Architecture => [],
     /// Pure, serialization-free, I/O-free domain values, invariants, and ports (`domain`).

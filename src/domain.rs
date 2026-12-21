@@ -1,6 +1,6 @@
 //! Pure, serialization-free, I/O-free domain values, invariants, configuration, and ports.
 
-architecture_component!(Domain);
+omnicoach_arch::architecture_component!(Domain);
 
 mod cancel;
 mod config;

@@ -1,6 +1,6 @@
 //! Boundary parsing, TOML overlay loading, ICS/MIME decoding, redaction, heartbeat, and NDJSON framing.
 
-architecture_component!(Codec);
+omnicoach_arch::architecture_component!(Codec);
 
 mod config;
 mod heartbeat;

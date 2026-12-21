@@ -1,6 +1,6 @@
 //! Imperative orchestrator bridging `Store`, `Adapter`, `Codec`, `Locate`, `Compile`, `Sweep`, and `Audit`.
 
-architecture_component!(Engine);
+omnicoach_arch::architecture_component!(Engine);
 
 mod audit;
 mod curate;

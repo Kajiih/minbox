@@ -1,6 +1,6 @@
 //! Pure Layer 2B read-only weekly audit, contact graph, rule proposer, dead-rule detector, and TaxoAdapt analyzer.
 
-architecture_component!(Audit);
+omnicoach_arch::architecture_component!(Audit);
 
 mod contact;
 mod dead;

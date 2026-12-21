@@ -1,6 +1,6 @@
 //! Pure Layer 2A deterministic stateful sweep planners and conflict-safe mutation composition.
 
-architecture_component!(Sweep);
+omnicoach_arch::architecture_component!(Sweep);
 
 mod calendar;
 mod compose;
